@@ -1,0 +1,1180 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Big With AI - 个人网站</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- GSAP 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#ec4899',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['SF Pro Display', 'PingFang SC', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+                        'hover': '0 15px 30px 0 rgba(31, 38, 135, 0.2)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 图片查看器功能
+            const imageViewer = document.getElementById('image-viewer');
+            const viewerImage = document.getElementById('viewer-image');
+            const closeViewerBtn = document.getElementById('close-viewer');
+            const workItems = document.querySelectorAll('.work-item');
+            const posterImages = document.querySelectorAll('#poster-scroll img');
+
+            // 为工作项目卡片添加点击事件
+            workItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const imageUrl = item.getAttribute('data-image');
+                    viewerImage.src = imageUrl;
+                    imageViewer.classList.remove('hidden');
+                    imageViewer.classList.add('flex');
+                    document.body.style.overflow = 'hidden'; // 防止背景滚动
+                });
+            });
+
+            // 为每张海报图片添加点击事件
+            posterImages.forEach(img => {
+                // 点击显示缩略图
+                img.addEventListener('click', () => {
+                    viewerImage.src = img.src;
+                    imageViewer.classList.remove('hidden');
+                    imageViewer.classList.add('flex');
+                    document.body.style.overflow = 'hidden'; // 防止背景滚动
+                });
+            });
+
+            // 关闭图片查看器
+            function closeImageViewer() {
+                imageViewer.classList.add('hidden');
+                imageViewer.classList.remove('flex');
+                document.body.style.overflow = 'auto'; // 恢复背景滚动
+                viewerImage.src = ''; // 清空图片源，释放内存
+            }
+
+            closeViewerBtn.addEventListener('click', closeImageViewer);
+
+            // 点击遮罩层也可以关闭
+            imageViewer.addEventListener('click', (e) => {
+                if (e.target === imageViewer) {
+                    closeImageViewer();
+                }
+            });
+
+            // 添加键盘事件支持
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !imageViewer.classList.contains('hidden')) {
+                    closeImageViewer();
+                }
+            });
+
+            // 横向滚动功能
+            const scrollContainer = document.getElementById('poster-scroll');
+            const scrollLeftBtn = document.getElementById('scroll-left');
+            const scrollRightBtn = document.getElementById('scroll-right');
+
+            if (scrollContainer && scrollLeftBtn && scrollRightBtn) {
+                // 手动滚动按钮事件
+                scrollLeftBtn.addEventListener('click', () => {
+                    scrollContainer.scrollBy({ left: -300, behavior: 'smooth' });
+                    resetAutoScroll(); // 重置自动滚动计时器
+                });
+
+                scrollRightBtn.addEventListener('click', () => {
+                    scrollContainer.scrollBy({ left: 300, behavior: 'smooth' });
+                    resetAutoScroll(); // 重置自动滚动计时器
+                });
+
+                // 鼠标悬停时暂停自动滚动
+                scrollContainer.addEventListener('mouseenter', () => {
+                    pauseAutoScroll();
+                });
+
+                // 鼠标离开时恢复自动滚动
+                scrollContainer.addEventListener('mouseleave', () => {
+                    startAutoScroll();
+                });
+
+                // 触摸设备支持
+                scrollContainer.addEventListener('touchstart', () => {
+                    pauseAutoScroll();
+                });
+
+                scrollContainer.addEventListener('touchend', () => {
+                    startAutoScroll();
+                });
+
+                // 自动滚动功能
+                let autoScrollInterval;
+                const AUTO_SCROLL_DELAY = 3000; // 自动滚动间隔（毫秒）
+
+                function startAutoScroll() {
+                    autoScrollInterval = setInterval(() => {
+                        // 检查是否滚动到了末尾
+                        if (scrollContainer.scrollLeft + scrollContainer.clientWidth >= scrollContainer.scrollWidth - 10) {
+                            // 如果到了末尾，滚动回开始位置
+                            scrollContainer.scrollTo({ left: 0, behavior: 'smooth' });
+                        } else {
+                            // 否则继续向前滚动
+                            scrollContainer.scrollBy({ left: 300, behavior: 'smooth' });
+                        }
+                    }, AUTO_SCROLL_DELAY);
+                }
+
+                function pauseAutoScroll() {
+                    if (autoScrollInterval) {
+                        clearInterval(autoScrollInterval);
+                        autoScrollInterval = null;
+                    }
+                }
+
+                function resetAutoScroll() {
+                    pauseAutoScroll();
+                    startAutoScroll();
+                }
+
+                // 启动自动滚动
+                startAutoScroll();
+            }
+        });
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                background: rgba(255, 255, 255, 0.25);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            
+            .glass-dark {
+                background: rgba(30, 41, 59, 0.7);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+            
+            .text-gradient {
+                background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                animation: gradient-shift 5s ease infinite;
+                background-size: 300% 300%;
+            }
+            
+            @keyframes gradient-shift {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+            
+            .hover-tilt {
+                transition: transform 0.3s ease;
+            }
+            
+            .hover-tilt:hover {
+                transform: perspective(1000px) rotateX(5deg) rotateY(5deg) scale(1.02);
+            }
+            
+            .breathe {
+                animation: breathe 2s ease-in-out infinite;
+            }
+            
+            @keyframes breathe {
+                0% { transform: translateY(0); opacity: 0.7; }
+                50% { transform: translateY(10px); opacity: 1; }
+                100% { transform: translateY(0); opacity: 0.7; }
+            }
+            
+            .timeline-line {
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: 2px;
+                background: linear-gradient(to bottom, #6366f1, #8b5cf6);
+                transform: translateX(50%);
+            }
+            
+            .timeline-dot {
+                position: absolute;
+                left: 0;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background-color: #6366f1;
+                transform: translateX(-50%);
+                transition: all 0.3s ease;
+            }
+            
+            .timeline-dot:hover {
+                transform: translateX(-50%) scale(1.5);
+                background-color: #ec4899;
+            }
+            
+            .card-hover {
+                transition: all 0.3s ease;
+                transform-origin: center bottom;
+            }
+            
+            .card-hover:hover {
+                transform: translateY(-10px) scale(1.02);
+                box-shadow: var(--tw-shadow-hover);
+            }
+            
+            .card-hover .relative {
+                overflow: hidden;
+            }
+            
+            .card-hover img {
+                transition: transform 0.5s ease;
+            }
+            
+            .card-hover:hover img {
+                transform: scale(1.1);
+            }
+            
+            .nav-item {
+                position: relative;
+                transition: all 0.3s ease;
+            }
+            
+            .nav-item::after {
+                content: '';
+                position: absolute;
+                bottom: -5px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 2px;
+                background: #8b5cf6;
+                transition: width 0.3s ease;
+            }
+            
+            .nav-item:hover::after {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans text-dark bg-light min-h-screen overflow-x-hidden">
+    <!-- Big Sur 风格动态模糊背景 -->
+    <div class="fixed inset-0 z-0">
+        <canvas id="bigSurBackground" class="w-full h-full"></canvas>
+    </div>
+
+    <!-- 导航栏 -->
+    <header class="fixed top-0 left-0 right-0 z-50">
+        <nav class="glass-dark mx-auto px-6 py-4 flex justify-center items-center">
+            <ul class="flex space-x-8">
+                <li><a href="#home" class="nav-item text-white hover:text-secondary transition-colors">首页</a></li>
+                <li><a href="#about" class="nav-item text-white hover:text-secondary transition-colors">关于我</a></li>
+                <li><a href="#experience" class="nav-item text-white hover:text-secondary transition-colors">履历</a></li>
+                <li><a href="#works" class="nav-item text-white hover:text-secondary transition-colors">作品</a></li>
+                <li><a href="#tools" class="nav-item text-white hover:text-secondary transition-colors">AI工具</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- 英雄区 -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 z-10">
+        <div class="container mx-auto px-6 py-20">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <!-- 左侧文字 -->
+                <div class="w-full md:w-1/2 mb-10 md:mb-0">
+                    <h1 class="text-5xl md:text-7xl font-bold mb-6">Dream Big<br>With AI.</h1>
+                    <p class="text-xl md:text-2xl mb-8">
+                        <span class="text-gradient font-bold">致力于用科技提升办公效率</span><br>
+                        <span class="text-gray-700" style="font-size: 24px; color: rgb(69, 79, 94); line-height: 40px;">陈思琪 | 中共党员 | 社会工作硕士</span>
+                    </p>
+                </div>
+                
+                <!-- 右侧照片 -->
+                <div class="w-full md:w-1/2 flex justify-center">
+                    <div class="relative hover-tilt">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/bae9283c36d64078a8719e235b017a36~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603161221485DCA18B43FF58CE74D75&amp;rrcfp=e75484ac&amp;x-expires=1774239708&amp;x-signature=DIZt1uXbn9BS2elrKYcAvCgNq%2BM%3D" alt="个人照片" class="w-64 h-80 object-cover rounded-2xl border border-white shadow-xl">
+                        <div class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-3/4 h-2 bg-gradient-to-r from-primary to-secondary rounded-full opacity-70"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 下箭头 -->
+            <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-center">
+                <a href="#about" class="flex flex-col items-center text-gray-700 hover:text-accent transition-colors">
+                    <span class="mb-2">探索我的 AI 世界</span>
+                    <i class="fa fa-chevron-down breathe text-2xl"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我 -->
+    <section id="about" class="relative py-20 z-10">
+        <div class="container mx-auto px-6">
+            <div class="glass rounded-2xl p-8 shadow-glass max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold mb-6 text-center">关于我</h2>
+                <p class="text-lg mb-6" style="font-weight: normal; text-indent: 2em;">我是陈思琪，毕业于华南农业大学社会工作专业硕士，中共党员。性格细致沉稳，执行力强，擅长多线程事务处理与沟通协调。</p>
+                <p class="text-lg mb-6" style="font-weight: normal; text-indent: 2em;">在过往的行政实习中，我负责过公文起草、会议统筹、物资采购、活动策划等工作，积累了扎实的行政实务经验。同时，我主动探索AI工具与行政办公的结合——用AI辅助会议纪要提炼、优化采购计划、生成活动海报，让繁琐事务更高效。</p>
+                <p class="text-lg mb-6" style="font-weight: normal; text-indent: 2em;">我始终相信，行政工作不仅是保障运行，更是用专业与创新为团队创造更顺畅的工作环境。期待有机会加入贵校，将我的实务经验和AI思维融入教辅岗位，为教育教学工作提供有力支持。</p>
+                <p class="text-lg mb-6">
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 mt-8">
+                    <span class="px-4 py-2 bg-primary bg-opacity-20 text-primary rounded-full">📌 细心执行
+</span>
+                    <span class="px-4 py-2 bg-secondary bg-opacity-20 text-secondary rounded-full">🤖 AI赋能
+</span>
+                    <span class="px-4 py-2 bg-indigo-500 bg-opacity-20 text-indigo-500 rounded-full">💬 善于沟通
+</span>
+                    <span class="px-4 py-2 bg-green-500 bg-opacity-20 text-green-500 rounded-full">🔗流程优化</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 实践经历 -->
+    <section id="experience" class="py-20 bg-white dark:bg-gray-800">
+        <div class="container mx-auto px-4">
+            <h2 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold mb-16 text-center">
+                <span class="inline-block border-b-4 border-primary pb-2">我的履历</span>
+            </h2>
+            
+            <div class="max-w-3xl mx-auto relative">
+                <!-- 时间线 -->
+                <div class="timeline-line"></div>
+                
+                <!-- 工作经历1 -->
+                <div class="relative pl-10 pb-12">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm card-hover">
+                        <div class="flex flex-wrap justify-between items-start mb-4">
+                            <h3 class="text-xl font-semibold">深圳市新龙盛贸易有限公司</h3>
+                            <span class="text-sm text-text-secondary">2025.03 - 2025.06</span>
+                        </div>
+                        <p class="text-primary font-medium mb-4">行政专员(实习生)</p>
+                        <ul class="space-y-2 text-text-secondary">
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-[#6366f1] mt-0.5 mr-2 flex-shrink-0"></i>
+                                <span>起草会议通知、工作简报等行政文书7份；参与会议筹备及记录，<span class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 px-1 rounded">会后用AI提炼纪要</span></span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-[#6366f1] mt-0.5 mr-2 flex-shrink-0"></i>
+                                <span>协助梳理办公物资需求，统计消耗数据，建立订购台账，避免浪费</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 工作经历2 -->
+                <div class="relative pl-10 pb-12">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm card-hover">
+                        <div class="flex flex-wrap justify-between items-start mb-4">
+                            <h3 class="text-xl font-semibold">广州市元岗街社工服务站</h3>
+                            <span class="text-sm text-text-secondary">2024.09 - 2025.02</span>
+                        </div>
+                        <p class="text-primary font-medium mb-4">社会工作者(实习生)</p>
+                        <ul class="space-y-2 text-text-secondary">
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-[#6366f1] mt-0.5 mr-2 flex-shrink-0"></i>
+                                <span>撰写活动通知、总结简报等行政文书12份；主导策划5场社区主题活动</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-[#6366f1] mt-0.5 mr-2 flex-shrink-0"></i>
+                                <span>负责会议通知、人员确认等会务工作；<span class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 px-1 rounded">使用AI优化月度采购计划，比价筛选物资</span></span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 工作经历3 -->
+                <div class="relative pl-10 pb-12">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm card-hover">
+                        <div class="flex flex-wrap justify-between items-start mb-4">
+                            <h3 class="text-xl font-semibold">深圳市龙城街道公共服务办公室</h3>
+                            <span class="text-sm text-text-secondary">2023.03 - 2023.05</span>
+                        </div>
+                        <p class="text-primary font-medium mb-4">行政专员(实习生)</p>
+                        <ul class="space-y-2 text-text-secondary">
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-[#6366f1] mt-0.5 mr-2 flex-shrink-0"></i>
+                                <span>接待咨询，协助文件流转归档，建立标准化统计档案台账</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-[#6366f1] mt-0.5 mr-2 flex-shrink-0"></i>
+                                <span>运用Excel整理20+份民生数据报表，为项目决策提供支持</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 校园经历 -->
+                <div class="relative pl-10">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm card-hover">
+                        <div class="flex flex-wrap justify-between items-start mb-4">
+                            <h3 class="text-xl font-semibold">校园经历</h3>
+                            <span class="text-sm text-text-secondary">2020 - 2025</span>
+                        </div>
+                        <p class="text-primary font-medium mb-4">团支书 / 易班策划部部长</p>
+                        <ul class="space-y-2 text-text-secondary">
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-[#6366f1] mt-0.5 mr-2 flex-shrink-0"></i>
+                                <span>统筹13+场团日活动，撰写申报材料，助力班级获评"院级优秀团支部"</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check-circle text-[#6366f1] mt-0.5 mr-2 flex-shrink-0"></i>
+                                <span>统筹27+场校园活动，负责文案、运营、执行全流程，获评"优秀易班分站"</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI作品展示 -->
+    <section id="works" class="relative py-20 z-10">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+
+                <h2 class="text-3xl font-bold inline-block border-b-4 border-primary pb-2">AI 作品展示</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto mt-4">以下作品均基于实习场景，用 AI 工具辅助完成，展示 AI 赋能行政的实际效果。</p>
+            </div>
+            
+            <!-- 左右两列卡片布局 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 左卡片：AI会议纪要助手 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 card-hover" data-title="AI会议纪要助手" data-description="基于新龙盛实习场景：会后用AI提炼纪要，40分钟→5分钟，效率提升8倍。" data-image="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/60174e1cf1d24ba69aecf01f7522b595~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=2026030400365803D5D06212B51BE6C966&amp;rrcfp=f06b921b&amp;x-expires=1775147863&amp;x-signature=ehGcmuWL5G87MS%2Bbxe3oXq61fEk%3D">
+                    <div class="relative h-64 bg-gray-50">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/dc1318664dd749c38becad4741daec52~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603161220579A162C2AB24C9CE63219&amp;rrcfp=e75484ac&amp;x-expires=1774239657&amp;x-signature=AFnLc1DsYf2xMrOf0WFXm3%2Fz4F4%3D" alt="会议纪要对比" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">📝AI 会议纪要助手</h3>
+                        <p class="text-gray-600 mb-4">基于新龙盛实习场景：会后用 AI 提炼纪要，40 分钟→5 分钟，效率提升 8 倍。</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">讯飞听见</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">文心一言</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右卡片：AI行政文书助手 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg border border-gray-100 card-hover" data-title="AI行政文书助手" data-description="基于多段实习：用AI起草通知、简报、总结，3份文书90分钟→15分钟。" data-image="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/c23991fa33fb457398b4a77a8403bb7d~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=2026030400365803D5D06212B51BE6C966&amp;rrcfp=f06b921b&amp;x-expires=1775147862&amp;x-signature=kxczO3uQD9JSGB7O3MzmVVrO3j8%3D">
+                    <div class="relative h-64 bg-gray-50">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/b7f24ca4594b4cf1897e265c8afb58d3~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603161221075DCA18B43FF58CE74700&amp;rrcfp=e75484ac&amp;x-expires=1774239668&amp;x-signature=FXu%2FqFDPxtax%2FxfqDJFde9VIKAk%3D" alt="行政文书三件套" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">📄AI 行政文书助手</h3>
+                        <p class="text-gray-600 mb-4">基于多段实习：用 AI 起草通知、简报、总结，3 份文书 90 分钟→15 分钟。</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">文心一言</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">人工润色</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 长条卡片 -->
+            <div class="mt-8">
+                <div class="bg-white rounded-xl overflow-hidden shadow-md mb-8 card-hover">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-xl font-semibold mb-2">🎨 AI活动策划+海报设计</h3>
+                        <p class="text-gray-600">基于社工站/团支书经历：用AI生成活动方案+Canva AI设计海报，3天→1小时。</p>
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">文心一言</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">Canva AI</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">豆包</span>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <!-- 滚动指示器 -->
+                        <div class="absolute top-1/2 left-2 transform -translate-y-1/2 z-10">
+                            <button id="scroll-left" class="bg-white/80 p-2 rounded-full shadow-md hover:bg-white transition-colors">
+                                <i class="fa fa-chevron-left text-primary"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- 横向滚动容器 -->
+                        <div id="poster-scroll" class="flex gap-4 p-4 overflow-x-auto scrollbar-hide snap-x snap-mandatory" style="scroll-behavior: smooth;">
+                            <!-- 海报1 -->
+                            <div class="flex-shrink-0 w-72 h-48 snap-center rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer flex items-center justify-center bg-gray-100">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/cd791055ff5c46629dfcbb3ca0996517~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603161222045DCA18B43FF58CE75016&amp;rrcfp=e75484ac&amp;x-expires=1774239724&amp;x-signature=pZg467zm%2FAWNSyZCoZHI557az%2Fo%3D" alt="社区活动海报" class="max-w-full max-h-full object-contain">
+                            </div>
+                            
+                            <!-- 海报2 -->
+                            <div class="flex-shrink-0 w-72 h-48 snap-center rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer flex items-center justify-center bg-gray-100">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/98c490d10860432391d3eaf42a3abd28~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=20260316122217F1A1F8E7DDB91DCA18AC&amp;rrcfp=e75484ac&amp;x-expires=1774239738&amp;x-signature=omz2UHJsvkho2xLAB6tYW%2BL6WCs%3D" alt="团建活动海报" class="max-w-full max-h-full object-contain">
+                            </div>
+                            
+                            <!-- 海报3 -->
+                            <div class="flex-shrink-0 w-72 h-48 snap-center rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer flex items-center justify-center bg-gray-100">
+                                <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/0694e40f02634d9ab05c1a9399057254~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603161222305DCA18B43FF58CE753C4&amp;rrcfp=e75484ac&amp;x-expires=1774239750&amp;x-signature=XL3EovrxcLUW3WanLYnqxyV5h48%3D" alt="校园活动海报" class="max-w-full max-h-full object-contain">
+                            </div>
+                            
+                            <!-- 海报4 -->
+                            <div class="flex-shrink-0 w-72 h-48 snap-center rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer flex items-center justify-center bg-gray-100">
+                                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/59417e872e97453a9a49d0f46640c8d8~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603161226054CD5E958507768C81EE9&amp;rrcfp=e75484ac&amp;x-expires=1774239966&amp;x-signature=%2B4IjBqPCDEUEBRlDwXgIR2AHTyE%3D" alt="会议海报" class="max-w-full max-h-full object-contain">
+                            </div>
+                            
+                            <!-- 海报5 -->
+                            <div class="flex-shrink-0 w-72 h-48 snap-center rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer flex items-center justify-center bg-gray-100">
+                                <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/df5dc4b3060342608abdb15c48b75bcd~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603161222563D5EB5A8DA585A2788C2&amp;rrcfp=e75484ac&amp;x-expires=1774239777&amp;x-signature=o%2FMRqJdxKlkXV3LJLLcQODkrJbg%3D" alt="培训海报" class="max-w-full max-h-full object-contain">
+                            </div>
+                        </div>
+                        
+                        <!-- 滚动指示器 -->
+                        <div class="absolute top-1/2 right-2 transform -translate-y-1/2 z-10">
+                            <button id="scroll-right" class="bg-white/80 p-2 rounded-full shadow-md hover:bg-white transition-colors">
+                                <i class="fa fa-chevron-right text-primary"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 text-center text-sm text-gray-500">
+                        滑动查看更多海报作品 ↔️
+                    </div>
+                </div>
+                        
+                        <!-- 图片查看器模态框 -->
+                        <div id="image-viewer" class="fixed inset-0 z-50 hidden bg-black bg-opacity-80 flex items-center justify-center p-4">
+                            <div class="bg-white rounded-lg p-6 max-w-md w-full">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-800">海报预览</h3>
+                                    <button id="close-viewer" class="text-gray-500 hover:text-gray-800 transition-colors">
+                                        <i class="fa fa-times text-xl"></i>
+                                    </button>
+                                </div>
+                                <div class="flex justify-center">
+                                    <img id="viewer-image" src="" alt="预览图片" class="max-w-full h-auto rounded shadow-sm">
+                                </div>
+                                <div class="mt-4 text-center text-sm text-gray-600">
+                                    点击任意位置关闭
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+        
+    </section>
+
+    <!-- AI工具展示 -->
+    <section id="tools" class="relative py-20 z-10">
+        <div class="container mx-auto px-6">
+            
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold inline-block border-b-4 border-primary pb-2">最爱用的AI工具</h2>
+            </div>
+            
+            <div class="glass rounded-2xl p-8 shadow-glass max-w-5xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- 左侧：工具图标区 -->
+                    <div class="w-full md:w-3/5">
+                        <h3 class="text-xl font-bold mb-6" style="text-align: left;">我的AI工具箱</h3>
+                        <div class="grid grid-cols-3 gap-6">
+                            <!-- 工具1 -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-2xl bg-transparent flex items-center justify-center mb-2 shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
+                                    <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-6w9my0ksvp/85b6decde3b041b8bee9edba35f59e5b~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1788106793&amp;x-signature=6TeSOJAGPBb08L%2BnRdPKf9VK8ac%3D" alt="DeepSeek Logo" class="w-full h-full object-contain p-2">
+                                </div>
+                                <h4 class="text-sm font-medium text-center">DeepSeek</h4>
+                            </div>
+                            
+                            <!-- 工具2 -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-2xl bg-transparent flex items-center justify-center mb-2 shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
+                                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/15afa1b1e4a4964b00298942f0381641~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1788106793&amp;x-signature=%2FcwmAOfm8aOcKyrUQ2ZmkRyHtWw%3D" alt="KIMI Logo" class="w-full h-full object-contain p-2">
+                                </div>
+                                <h4 class="text-sm font-medium text-center">KIMI</h4>
+                            </div>
+                            
+                            <!-- 工具3 -->
+                            <div class="flex flex-col items-center">
+                                <div class="w-16 h-16 rounded-2xl bg-transparent flex items-center justify-center mb-2 shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
+                                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/567cb26ed3a9529214a268a316f297f5~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1788106793&amp;x-signature=Bp1AT7%2FXazxfWwrXHVOeDi85Z%2Bw%3D" alt="文心一言 Logo" class="w-full h-full object-contain p-2">
+                                </div>
+                                <h4 class="text-sm font-medium text-center">文心一言</h4>
+                            </div>
+                            
+                            <!-- 工具4 -->
+                            <div class="flex flex-col items-center mt-6">
+                                <div class="w-16 h-16 rounded-2xl bg-transparent flex items-center justify-center mb-2 shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/isp-i18n-media/image/32652b8ce6aaf1f76d109b2f65dd70ef~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1788106793&amp;x-signature=Sw68K%2BTj5R9ayUunzBvzQkat6Iw%3D" alt="豆包 Logo" class="w-full h-full object-contain p-2">
+                                </div>
+                                <h4 class="text-sm font-medium text-center">豆包</h4>
+                            </div>
+                            
+                            <!-- 工具5 -->
+                            <div class="flex flex-col items-center mt-6">
+                                <div class="w-16 h-16 rounded-2xl bg-transparent flex items-center justify-center mb-2 shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/image/bd1182d428fdc5d71c892306d1bef6bd~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&amp;x-expires=1788106793&amp;x-signature=uVnUXC%2BKORMX7OaNNzHPbiFDY0Y%3D" alt="Canva AI Logo" class="w-full h-full object-contain p-2">
+                                </div>
+                                <h4 class="text-sm font-medium text-center">Canva AI</h4>
+                            </div>
+                            
+                            <!-- 加号图标 -->
+                            <div class="flex flex-col items-center mt-6">
+                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center mb-2 shadow-lg hover:shadow-xl transition-shadow border-2 border-dashed border-white animate-pulse">
+                                    <i class="fa fa-plus text-white text-2xl"></i>
+                                </div>
+                                <h4 class="text-sm font-medium text-center text-gray-600">学习中...</h4>
+                            </div>
+                        </div>
+                        
+
+                    </div>
+                    
+                    <!-- 右侧：状态卡片 -->
+                    <div class="w-full md:w-2/5">
+                        <div class="glass-dark rounded-2xl p-6 h-full relative overflow-hidden">
+                            <h3 class="text-xl font-bold mb-6 text-white">状态</h3>
+                            
+                            <div class="flex items-center mb-4">
+                                <div class="w-3 h-3 rounded-full bg-green-400 breathe mr-3"></div>
+                                <span class="text-white">正在孵化新创意</span>
+                            </div>
+                            
+                            <p class="text-gray-300 mb-6">
+                                正探索<span class="font-bold text-white">即梦</span>和<span class="font-bold text-white">Gemini</span>的强大功能，寻找提升工作效率的新方法。
+                            </p>
+                            
+                            <!-- 波形图装饰 -->
+                            <div class="absolute bottom-0 left-0 right-0 h-16 opacity-20">
+                                <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="white"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="relative py-12 z-10">
+        <div class="container mx-auto px-6">
+            <div class="glass-dark rounded-2xl p-8 shadow-glass max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold mb-6 text-center text-white">联系我</h2>
+                
+                <div class="flex justify-center space-x-12">
+                    <!-- 邮箱 -->
+                    <a href="mailto:1556597758@qq.com" class="flex flex-col items-center text-white hover:text-secondary transition-colors">
+                        <div class="w-16 h-16 rounded-full bg-white bg-opacity-20 flex items-center justify-center mb-4 hover:bg-opacity-30 transition-all cursor-pointer" onclick="copyToClipboard('1556597758@qq.com', '邮箱地址已复制到剪贴板')">
+                            <i class="fa fa-envelope text-2xl"></i>
+                        </div>
+                        <span>邮箱</span>
+                        <span class="text-sm mt-1 text-gray-300">1556597758@qq.com</span>
+                    </a>
+                    
+                    <!-- 微信 -->
+                    <a href="#" class="flex flex-col items-center text-white hover:text-secondary transition-colors">
+                        <div class="w-16 h-16 rounded-full bg-white bg-opacity-20 flex items-center justify-center mb-4 hover:bg-opacity-30 transition-all cursor-pointer" onclick="copyToClipboard('13510908233', '微信号已复制到剪贴板')">
+                            <i class="fa fa-wechat text-2xl"></i>
+                        </div>
+                        <span>微信</span>
+                        <span class="text-sm mt-1 text-gray-300">13510908233</span>
+                    </a>
+                </div>
+                
+                <div class="mt-12 text-center text-white text-opacity-70">
+                    <p>© 2025 Dream Big With AI. 保留所有权利。</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+
+    <script>
+        // 复制到剪贴板功能
+        function copyToClipboard(text, message) {
+            navigator.clipboard.writeText(text).then(function() {
+                // 创建提示元素
+                const toast = document.createElement('div');
+                toast.className = 'fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                // 2秒后移除提示
+                setTimeout(function() {
+                    toast.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                    setTimeout(function() {
+                        document.body.removeChild(toast);
+                    }, 500);
+                }, 2000);
+            }).catch(function(err) {
+                console.error('复制失败:', err);
+            });
+        }
+        
+        // 作品展示交互
+        document.addEventListener('DOMContentLoaded', function() {
+            const workItems = document.querySelectorAll('.work-item');
+            const modal = document.getElementById('workModal');
+            const closeModal = document.getElementById('closeModal');
+            const modalContent = document.getElementById('modalContent');
+
+            // 为卡片添加点击事件，显示详细信息
+            workItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const title = this.getAttribute('data-title');
+                    const description = this.getAttribute('data-description');
+                    const image = this.getAttribute('data-image');
+                    
+                    // 根据不同的项目设置不同的详细内容
+                    let projectBackground = '';
+                    let solution = '';
+                    let tools = '';
+                    
+                    if (title === 'AI会议纪要助手') {
+                        projectBackground = '在新龙盛贸易有限公司实习期间，我发现会议纪要整理是一项耗时且重复性高的工作。每次会议后需要花费40分钟以上手动整理要点，效率低下且容易遗漏重要信息。';
+                        solution = '我探索使用AI工具辅助会议纪要处理：首先用讯飞听见进行语音转文字，然后使用文心一言提炼核心要点、整理成结构化格式，并自动生成后续行动计划。整个过程从40分钟缩短至5分钟。';
+                        tools = `
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">讯飞听见</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">文心一言</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">人工润色</span>
+                        `;
+                    } else if (title === 'AI行政文书助手') {
+                        projectBackground = '在多段行政实习中，我负责起草各类通知、简报、工作总结等文书工作。传统方式下，完成3份不同类型的文书需要约90分钟，包括资料收集、内容构思和格式调整。';
+                        solution = '我利用文心一言辅助文书起草，通过提供明确的指令和参考资料，让AI生成初稿，然后进行人工审核和润色。这一流程将文书制作时间从90分钟缩短至15分钟，同时保持了专业水准。';
+                        tools = `
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">文心一言</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">Microsoft Office</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">人工审核</span>
+                        `;
+                    } else if (title === 'AI活动策划+海报/视频设计') {
+                        projectBackground = '在社工站和团支部工作期间，活动策划和宣传物料设计是重要工作。传统流程需要3天时间，包括方案构思、预算规划、海报设计等多个环节。';
+                        solution = '我采用AI辅助工作流：先用文心一言生成活动方案框架和创意点子，再使用Canva AI快速设计海报和宣传视频。整个过程从3天缩短至1小时，大幅提升了工作效率。';
+                        tools = `
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">文心一言</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">Canva AI</span>
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm">剪映</span>
+                        `;
+                    }
+                    
+                    // 填充模态框内容
+                    modalContent.innerHTML = `
+                        <div class="text-center mb-6">
+                            <h2 class="text-3xl font-bold mb-4">${title}</h2>
+                            <p class="text-gray-600">${description}</p>
+                        </div>
+                        <div class="mb-8">
+                            <img src="${image}" alt="${title}" class="w-full h-auto rounded-lg cursor-pointer">
+                        </div>
+                        <div class="space-y-6">
+                            <div>
+                                <h3 class="text-xl font-semibold mb-3 flex items-center">
+                                    <i class="fa fa-info-circle text-primary mr-2"></i>项目背景
+                                </h3>
+                                <p class="text-gray-700 leading-relaxed">${projectBackground}</p>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-xl font-semibold mb-3 flex items-center">
+                                    <i class="fa fa-lightbulb-o text-primary mr-2"></i>解决方案
+                                </h3>
+                                <p class="text-gray-700 leading-relaxed">${solution}</p>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-xl font-semibold mb-3 flex items-center">
+                                    <i class="fa fa-tools text-primary mr-2"></i>使用工具
+                                </h3>
+                                <div class="flex flex-wrap gap-2">
+                                    ${tools}
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-xl font-semibold mb-3 flex items-center">
+                                    <i class="fa fa-chart-line text-primary mr-2"></i>成果效益
+                                </h3>
+                                <p class="text-gray-700 leading-relaxed">通过AI工具的应用，显著提升了工作效率，降低了时间成本，同时保持了工作质量。这一创新方法得到了领导和同事的高度认可。</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // 为模态框中的图片也添加点击事件
+                    const modalImg = modalContent.querySelector('img');
+                    modalImg.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const imageSrc = this.getAttribute('src');
+                        const imageAlt = this.getAttribute('alt');
+                        
+                        // 重新填充模态框内容，仅显示图片
+                        modalContent.innerHTML = `
+                            <div class="flex justify-center items-center h-full">
+                                <img src="${imageSrc}" alt="${imageAlt}" class="max-w-full max-h-[80vh] rounded-lg">
+                            </div>
+                        `;
+                    });
+                    
+                    // 显示模态框
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    document.body.style.overflow = 'hidden'; // 防止背景滚动
+                });
+            });
+
+            // 关闭模态框
+            closeModal.addEventListener('click', function() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = 'auto'; // 恢复背景滚动
+            });
+
+            // 点击模态框外部关闭
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // 按ESC键关闭模态框
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+
+        // Big Sur 风格动态背景
+        class BigSurBackground {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.colors = [
+                    '#6366f1', // primary
+                    '#8b5cf6', // secondary
+                    '#a78bfa', // purple-400
+                    '#c4b5fd', // purple-300
+                    '#ddd6fe', // purple-200
+                    '#ede9fe'  // purple-100
+                ];
+                this.gradientColors = [
+                    ['#6366f1', '#8b5cf6'],
+                    ['#8b5cf6', '#a78bfa'],
+                    ['#a78bfa', '#c4b5fd']
+                ];
+                
+                this.resize();
+                this.createParticles();
+                this.animate();
+                
+                window.addEventListener('resize', () => this.resize());
+            }
+            
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+            
+            createParticles() {
+                this.particles = [];
+                const particleCount = Math.floor((this.canvas.width * this.canvas.height) / 50000);
+                
+                for (let i = 0; i < particleCount; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        size: Math.random() * 200 + 100,
+                        speedX: (Math.random() - 0.5) * 0.2,
+                        speedY: (Math.random() - 0.5) * 0.2,
+                        color: this.gradientColors[Math.floor(Math.random() * this.gradientColors.length)],
+                        opacity: Math.random() * 0.5 + 0.1
+                    });
+                }
+            }
+            
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // 绘制渐变背景
+                const gradient = this.ctx.createLinearGradient(0, 0, this.canvas.width, this.canvas.height);
+                gradient.addColorStop(0, '#f3f4f6');
+                gradient.addColorStop(1, '#e5e7eb');
+                this.ctx.fillStyle = gradient;
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // 绘制粒子
+                this.particles.forEach(particle => {
+                    this.ctx.save();
+                    
+                    // 创建径向渐变
+                    const radialGradient = this.ctx.createRadialGradient(
+                        particle.x, particle.y, 0,
+                        particle.x, particle.y, particle.size
+                    );
+                    radialGradient.addColorStop(0, particle.color[0] + Math.floor(particle.opacity * 255).toString(16).padStart(2, '0'));
+                    radialGradient.addColorStop(1, particle.color[1] + '00');
+                    
+                    this.ctx.fillStyle = radialGradient;
+                    this.ctx.beginPath();
+                    this.ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    
+                    this.ctx.restore();
+                    
+                    // 更新粒子位置
+                    particle.x += particle.speedX;
+                    particle.y += particle.speedY;
+                    
+                    // 边界检查
+                    if (particle.x < -particle.size || particle.x > this.canvas.width + particle.size) {
+                        particle.x = Math.random() * this.canvas.width;
+                    }
+                    if (particle.y < -particle.size || particle.y > this.canvas.height + particle.size) {
+                        particle.y = Math.random() * this.canvas.height;
+                    }
+                });
+                
+                // 应用模糊效果
+                this.ctx.filter = 'blur(60px)';
+                this.ctx.drawImage(this.canvas, 0, 0);
+                this.ctx.filter = 'none';
+                
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+        
+        // 初始化GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // 页面加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化Big Sur背景
+            const canvas = document.getElementById('bigSurBackground');
+            new BigSurBackground(canvas);
+            // 导航栏动画
+            gsap.from('nav', {
+                y: -50,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out'
+            });
+            
+            // 英雄区动画
+            gsap.from('#home h1', {
+                x: -100,
+                opacity: 0,
+                duration: 1,
+                delay: 0.5,
+                ease: 'power3.out'
+            });
+            
+            gsap.from('#home p', {
+                x: -50,
+                opacity: 0,
+                duration: 1,
+                delay: 0.8,
+                ease: 'power3.out'
+            });
+            
+            gsap.from('#home img', {
+                x: 100,
+                opacity: 0,
+                duration: 1,
+                delay: 1,
+                ease: 'power3.out'
+            });
+            
+            // 滚动动画
+            const sections = document.querySelectorAll('section:not(#home)');
+            sections.forEach(section => {
+                gsap.from(section.querySelector('h2'), {
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top 80%'
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power3.out'
+                });
+                
+                gsap.from(section.querySelectorAll('.glass, .glass-dark'), {
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top 70%'
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: 'power3.out'
+                });
+            });
+            
+            // 时间轴交互
+            const timelineDots = document.querySelectorAll('.timeline-dot');
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            timelineDots.forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const year = this.getAttribute('data-year');
+                    
+                    // 更新时间轴点样式
+                    timelineDots.forEach(d => {
+                        d.classList.remove('bg-accent');
+                        d.classList.add('bg-primary');
+                    });
+                    this.classList.remove('bg-primary');
+                    this.classList.add('bg-accent');
+                    
+                    // 更新内容
+                    timelineItems.forEach(item => {
+                        if (item.getAttribute('data-year') === year) {
+                            item.classList.remove('hidden');
+                            item.classList.add('active');
+                            
+                            // 添加动画
+                            gsap.from(item, {
+                                opacity: 0,
+                                scale: 0.9,
+                                duration: 0.5,
+                                ease: 'power2.out'
+                            });
+                        } else {
+                            item.classList.add('hidden');
+                            item.classList.remove('active');
+                        }
+                    });
+                });
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // 作品卡片悬停效果增强
+            const workCards = document.querySelectorAll('.card-hover');
+            workCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    gsap.to(this, {
+                        y: -10,
+                        boxShadow: '0 15px 30px 0 rgba(31, 38, 135, 0.2)',
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                    
+                    const img = this.querySelector('img');
+                    gsap.to(img, {
+                        scale: 1.05,
+                        duration: 0.5,
+                        ease: 'power2.out'
+                    });
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    gsap.to(this, {
+                        y: 0,
+                        boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                    
+                    const img = this.querySelector('img');
+                    gsap.to(img, {
+                        scale: 1,
+                        duration: 0.5,
+                        ease: 'power2.out'
+                    });
+                });
+            });
+            
+            // AI工具图标悬停效果
+            const toolIcons = document.querySelectorAll('#tools .w-20');
+            toolIcons.forEach(icon => {
+                icon.addEventListener('mouseenter', function() {
+                    gsap.to(this, {
+                        scale: 1.1,
+                        rotate: 5,
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                });
+                
+                icon.addEventListener('mouseleave', function() {
+                    gsap.to(this, {
+                        scale: 1,
+                        rotate: 0,
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                });
+            });
+
+            // 海报横向滚动功能
+            const scrollContainer = document.getElementById('poster-scroll');
+            const scrollLeftBtn = document.getElementById('scroll-left');
+            const scrollRightBtn = document.getElementById('scroll-right');
+
+            if (scrollLeftBtn && scrollRightBtn && scrollContainer) {
+                scrollLeftBtn.addEventListener('click', () => {
+                    scrollContainer.scrollBy({
+                        left: -300,
+                        behavior: 'smooth'
+                    });
+                });
+
+                scrollRightBtn.addEventListener('click', () => {
+                    scrollContainer.scrollBy({
+                        left: 300,
+                        behavior: 'smooth'
+                    });
+                });
+            }
+
+            // 作品卡片点击查看大图（演示用）
+            const workImages = document.querySelectorAll('.work-card img, #poster-scroll img');
+            workImages.forEach(img => {
+                img.addEventListener('click', function() {
+                    alert('查看大图功能（演示用）');
+                });
+            });
+
+        });
+    </script>
+
+</body></html>
